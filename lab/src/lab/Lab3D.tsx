@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { LabScene } from './LabScene';
 import { drawBoard, drawPhoneBoard, makeBoard, makeHungBoard } from './boards';
 import { BOARDS, STATIONS } from './text';
-import { Loader } from '../site/Barrow';
+import { report } from '../loader/state';
 import { MIXES, type Mix } from '../content';
 
 // Scroll walks the lab. The page is tall; the canvas stays pinned; the scroll position is a frame of the film.
@@ -18,7 +18,7 @@ const progressAt = (f: number) => { const i = Math.max(0, Math.min(CUM.length - 
 
 export default function Lab3D({ mix, setMix }: { mix: Mix; setMix: (m: Mix) => void }) {
   const sec = useRef<HTMLElement>(null), cv = useRef<HTMLCanvasElement>(null), lab = useRef<LabScene | null>(null);
-  const [, setEnd] = useState(1032), [frame, setFrame] = useState(1), [load, setLoad] = useState(0), [err, setErr] = useState(''), [ready, setReady] = useState(false);
+  const [, setEnd] = useState(1032), [frame, setFrame] = useState(1), [err, setErr] = useState('');
   const [list, setList] = useState(false);
   const mixRef = useRef(mix); mixRef.current = mix;
   const boardsRef = useRef<{ tex: THREE.CanvasTexture; cv: HTMLCanvasElement; i: number }[]>([]);
@@ -42,7 +42,7 @@ export default function Lab3D({ mix, setMix }: { mix: Mix; setMix: (m: Mix) => v
     (async () => {
       try {
         await Promise.all([document.fonts.load('800 60px "Big Shoulders Display"'), document.fonts.load('500 40px "Open Sans Variable"')]);
-        await L.load('lab', 'm15', p => alive && setLoad(p));
+        await L.load('lab', 'm15', p => { if (alive) report({ progress: p }); });
         if (!alive) return;
         setEnd(L.data.end);
         // a whiteboard at each station, standing on the floor in the left part of that station's view
@@ -109,8 +109,10 @@ export default function Lab3D({ mix, setMix }: { mix: Mix; setMix: (m: Mix) => v
             b.g.position.copy(p.applyQuaternion(cam.quaternion).add(cam.position)); b.g.quaternion.copy(cam.quaternion); b.g.scale.setScalar(scale);
           });
         };
-        L.resize(); L.apply(L.frame); onScroll(); setReady(true);
-      } catch (e) { setErr(String(e)); }
+        L.resize(); L.apply(L.frame); onScroll();
+        // draw one frame behind the loading film first, so the lab is already there when the mould opens
+        L.renderer.render(L.scene, L.camera); setTimeout(() => alive && report({ ready: true }), 60);
+      } catch (e) { setErr(String(e)); report({ error: true }); }
     })();
     const onResize = () => { L.resize(); if (L.ready) { L.apply(L.frame); L.dirty = true; L.kick(); } };
     addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onResize);
@@ -142,7 +144,6 @@ export default function Lab3D({ mix, setMix }: { mix: Mix; setMix: (m: Mix) => v
       <a className="skip" href="#design">Skip the lab walk</a>
       <div className="lab-stage">
         <canvas ref={cv} className="labcv" role="img" aria-label={`Live 3D concrete lab. Now: ${S.name}. ${S.alt}`} />
-        <Loader progress={load} ready={ready} error={!!err} />
         {err && <div className="loading" role="alert"><span>The 3D lab could not load on this device. The notes are in the list view.</span></div>}
         <div className="lab-ui">
           <div className="where">

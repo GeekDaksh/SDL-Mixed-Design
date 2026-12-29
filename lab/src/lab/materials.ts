@@ -6,7 +6,15 @@ export type Spec =
   | { kind: 'pbr'; tex: string; scale: number; tint: number[] | null; rough_mul: number; dust: number; metal: number; bump: number; gain: number }
   | { kind: 'flat'; rgb: number[]; rough: number; metal: number; emit: number; trans: number; clear: number };
 
-const loader = new THREE.TextureLoader();
+const manager = new THREE.LoadingManager(), loader = new THREE.TextureLoader(manager);
+let done = 0, total = 0;
+manager.itemStart = (f => (u: string) => { total++; f(u); })(manager.itemStart); manager.itemEnd = (f => (u: string) => { done++; f(u); })(manager.itemEnd);
+/** Waits until every texture asked for so far has arrived (or failed), at most `limit` ms. */
+export async function texturesReady(onProgress?: (p: number) => void, limit = 25000) {
+  const t0 = performance.now(); while (done < total && performance.now() - t0 < limit) { onProgress?.(done / total); await new Promise(r => setTimeout(r, 60)); } onProgress?.(1);
+}
+/** Anything that arrives after that still needs one more picture. */
+export const onTexture = (f: () => void) => { manager.onProgress = f; };
 const cache = new Map<string, THREE.Texture>();
 export function tex(path: string, color = false) {
   const k = path + color;

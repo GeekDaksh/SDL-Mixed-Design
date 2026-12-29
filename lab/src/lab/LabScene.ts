@@ -3,7 +3,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { Pours, type Pour } from './pours';
-import { makeCrack, makeFlat, makeGrime, makePbr, tex, type Spec } from './materials';
+import { makeCrack, makeFlat, makeGrime, makePbr, onTexture, tex, texturesReady, type Spec } from './materials';
 
 // The live lab. Scroll sets a target frame; the scene eases toward it, so the camera walks and every action plays
 // forward or backward with the scroll. Tracks, visibility and the camera path come from the Blender export.
@@ -36,7 +36,7 @@ export class LabScene {
   async load(base: string, variant: string, onProgress?: (p: number) => void) {
     const [data, gltf] = await Promise.all([
       fetch(`${base}/lab_${variant}.json`).then(r => r.json()) as Promise<LabData>,
-      new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`${base}/lab_${variant}.glb`, e => e.total && onProgress?.(e.loaded / e.total)),
+      new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`${base}/lab_${variant}.glb`, e => e.total && onProgress?.(0.4 * e.loaded / e.total)),
     ]);
     this.data = data;
     const root = gltf.scene; this.scene.add(root); this.root = root;
@@ -97,6 +97,8 @@ export class LabScene {
     root.traverse(o => { if (o.name.startsWith('stream_')) o.visible = false; });
     this.vis = this.vis.filter(([o]) => !o.name.startsWith('stream_'));
     if (data.pours) { this.pours = new Pours(data.pours, this.nodes); this.scene.add(this.pours.group); this.pours.measure(f => { this.apply(f); this.scene.updateMatrixWorld(true); }); }
+    await texturesReady(p => onProgress?.(0.4 + 0.6 * p));
+    onTexture(() => { this.dirty = true; this.kick(); });
     this.ready = true; this.apply(1); this.dirty = true;
   }
   trackNodes: [THREE.Object3D, Track][] = []; pours?: Pours;

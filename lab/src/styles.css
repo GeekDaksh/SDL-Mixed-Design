@@ -220,13 +220,6 @@ tr.used .bar { background: var(--ink); }
 .rcar { position: absolute; left: 0; bottom: 6px; width: 72px; will-change: transform; } .barrow-svg { display: block; width: 100%; height: auto; overflow: visible; }
 .lab-ui { padding-bottom: 60px; }
 
-/* loader: the same barrow, big, filling with sand as the lab loads */
-.loader { position: fixed; inset: 0; z-index: 60; background: var(--yellow); color: var(--ink); display: grid; grid-template-rows: 1fr auto auto; padding: clamp(18px, 4vw, 56px); padding-bottom: 0; transition: transform .8s cubic-bezier(.77, 0, .18, 1); overflow: clip; }
-.loader.done { transform: translateY(-101%); }
-.lcount { font: 800 clamp(130px, 30vw, 440px)/.8 var(--display); font-variant-numeric: tabular-nums; align-self: start; letter-spacing: -.02em; }
-.lwhat { font-size: clamp(17px, 1.5vw, 21px); font-weight: 600; max-width: 34ch; margin: 0 0 12px; }
-.lroad { position: relative; height: clamp(120px, 20vw, 230px); border-bottom: 8px solid var(--ink); margin: 0 calc(-1 * clamp(18px, 4vw, 56px)); }
-.lcar { position: absolute; left: 0; bottom: -4px; width: clamp(170px, 27vw, 330px); will-change: transform; }
 
 /* footer: bright ground, columns, a turning badge, and lab pieces piled on the wordmark */
 .foot { --gut: clamp(18px, 5vw, 80px); position: relative; background: var(--yellow); color: var(--ink); padding: 80px var(--gut) 56px; min-height: 100svh; display: flex; flex-direction: column; overflow: clip; }
@@ -242,7 +235,7 @@ tr.used .bar { background: var(--ink); }
 .pilecv { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(100% + 460px); pointer-events: none; }
 .fine { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; margin: 12px 0 0; font-size: 13.5px; }
 @media (max-width: 700px) { .fmain { grid-template-columns: 1fr; } .badge { display: none; } .fcols { grid-template-columns: 1fr; gap: 16px; } .rcar { width: 56px; } .lab-ui { padding-bottom: 50px; } }
-@media (prefers-reduced-motion: reduce) { .badge svg { animation: none; } .loader { transition-duration: .01s; } }
+@media (prefers-reduced-motion: reduce) { .badge svg { animation: none; } }
 .top { transition: transform .3s cubic-bezier(.2, .8, .2, 1); } body.in-foot .top { transform: translateY(-110%); }
 .foot { padding-top: 40px; }
 @media (max-width: 700px) { .foot { padding-top: 48px; } }
@@ -252,3 +245,9 @@ tr.used .bar { background: var(--ink); }
 @media (orientation: portrait) and (max-height: 760px) { .lab-ui .where { display: none; } .lab-ui { gap: 8px; } }
 .lab-ui .btn, .lab-ui .count { white-space: nowrap; }
 @media (min-width: 701px) and (max-width: 900px) { .lab-ui .sname { display: none; } .lab-ui .read { white-space: nowrap; } }
+
+/* loading film: drawn on a canvas (src/loader); the ground shows until its pictures arrive */
+.loader { position: fixed; inset: 0; z-index: 60; background: var(--yellow); } .loader:has(canvas) { background: none; }
+.loader canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: var(--yellow); }
+.loader.open { background: none; pointer-events: none; } .loader.open canvas { background: none; }
+html.is-loading { overflow: hidden; background: #F2C12E; }
