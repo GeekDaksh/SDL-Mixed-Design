@@ -15,7 +15,7 @@ export default function Loader() {
     let send: ((m: FilmIn) => void) | null = null, worker: Worker | null = null, alive = true, started = false, ready = false, progress = 0, goal = 0;
     root.classList.add('is-loading');
     const open = () => { root.classList.remove('is-loading'); setPhase(p => p === 'on' ? 'open' : p); }, end = () => { open(); setPhase('gone'); };
-    const size = () => send?.({ type: 'size', W: el.clientWidth, H: el.clientHeight, dpr: Math.min(2, devicePixelRatio || 1) });
+    const size = () => send?.({ type: 'size', W: el.clientWidth, H: el.clientHeight, dpr: Math.min(2, devicePixelRatio || 1, Math.max(1, Math.sqrt(3.2e6 / Math.max(1, el.clientWidth * el.clientHeight)))) });
     const logo = () => { const b = document.querySelector('.brand')?.getBoundingClientRect(); if (b) send?.({ type: 'logo', logo: { x: b.left + 12, y: b.top, w: b.width - 24, h: b.height } }); };
     const onMsg = (m: FilmOut) => { if (!alive) return; if (m === 'started') { started = true; } else if (m === 'open') open(); else if (m === 'done') end(); else { started = false; plain = true; if (ready) end(); } };
     let plain = false;

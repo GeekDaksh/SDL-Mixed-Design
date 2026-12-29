@@ -98,14 +98,16 @@ export default function Lab3D({ mix, setMix }: { mix: Mix; setMix: (m: Mix) => v
         STATIONS.forEach((_, i) => { const bcv = drawPhoneBoard(BOARDS(mixRef.current)[i]); const { group, texture, h } = makeHungBoard(bcv, 1); hung.add(group); hungRef.current.push({ tex: texture, cv: bcv, g: group, h }); });
         const v = new THREE.Vector3(), D = 0.7;   // metres in front of the camera
         L.onCamera = () => {
-          const W = c.clientWidth, H = c.clientHeight, up = H >= W, f = L.frame, cam = L.camera; hung.visible = up; L.boards.visible = !up; if (!up) return;
+          const W = c.clientWidth, H = c.clientHeight, up = H >= W, f = L.frame, cam = L.camera; 
           let s = 0; STATIONS.forEach((st, i) => { if (Math.round(f) >= st.from) s = i; });
+          // wide screens keep the floor boards, except where there is no room for one to stand in full view
+          const hang = up || !!STATIONS[s].board.hang; hung.visible = hang; L.boards.visible = !hang; if (!hang) return;
           const at = (px: number, py: number) => { v.set(px / W * 2 - 1, 1 - py / H * 2, 0.5).applyMatrix4(cam.projectionMatrixInverse); return v.multiplyScalar(-D / v.z).clone(); };
-          const wpx = Math.min(W * 0.93, 560), scale = at(wpx, 0).x - at(0, 0).x;
+          const wpx = up ? Math.min(W * 0.93, 560) : Math.min(480, Math.max(330, W * 0.33)), mid = up ? W / 2 : W * 0.025 + wpx / 2, scale = at(wpx, 0).x - at(0, 0).x;
           const till = STATIONS[s + 1]?.from ?? 1e9, k = Math.min(s ? (f - STATIONS[s].from + 0.5) / 12 : 1, (till - f) / 10, 1), e = 1 - Math.pow(1 - Math.max(0, k), 3);
           hungRef.current.forEach((b, i) => {
             b.g.visible = i === s; if (i !== s) return;
-            const hpx = b.h * wpx, p = at(W / 2, 72 + hpx / 2 - (1 - e) * (hpx + 90));
+            const hpx = b.h * wpx, p = at(mid, (up ? 72 : 84) + hpx / 2 - (1 - e) * (hpx + 90));
             b.g.position.copy(p.applyQuaternion(cam.quaternion).add(cam.position)); b.g.quaternion.copy(cam.quaternion); b.g.scale.setScalar(scale);
           });
         };

@@ -4,11 +4,11 @@ import type { BoardText } from './boards';
 // Frames come from the Blender timeline (anim2.py, 24 fps). Every number on a board is from the project's verified page.
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 type Station = { name: string; from: number; hold: number; alt: string; variant?: boolean;
-  board: { angle?: number; share?: number; free?: boolean; at?: [number, number, number, number] }; readout?: (f: number, m: Mix) => string | null };
+  board: { angle?: number; share?: number; free?: boolean; at?: [number, number, number, number]; hang?: boolean }; readout?: (f: number, m: Mix) => string | null };
 
 export const STATIONS: Station[] = [
   { name: 'The lab', from: 1, hold: 30, alt: 'The whole hall: store, pan mixer, slump table, vibrating table, curing tank, compression machine.', board: {} },
-  { name: 'Weigh', from: 108, hold: 160, alt: 'Cement scooped from an open bag into a pail on the scale.', board: { angle: 0.97, share: 0.15 },
+  { name: 'Weigh', from: 108, hold: 160, alt: 'Cement scooped from an open bag into a pail on the scale.', board: { hang: true },
     readout: f => f < 112 ? null : f <= 204 ? `Scoop ${Math.min(3, 1 + Math.floor((f - 114) / 28))} of 3 into the pail` : null },
   { name: 'Batch', from: 228, hold: 300, alt: 'The dolly wheels the pails to the pan mixer; cement, sand, stone, water and admixture go in one by one.', board: {},
     readout: f => {
@@ -24,9 +24,9 @@ export const STATIONS: Station[] = [
       const k = clamp((f - 634) / 10); const mm = MIXES[m].measured;
       return k <= 0 ? 'Lifting the cone' : k < 1 ? `Slump ${Math.round(mm * k)} mm` : `Slump ${mm} mm measured`;
     } },
-  { name: 'Cast', from: 708, hold: 760, alt: 'Six 150 mm cube moulds filled in three layers on the vibrating table, then opened the next day.', board: { angle: 0.97, share: 0.15 },
+  { name: 'Cast', from: 708, hold: 760, alt: 'Six 150 mm cube moulds filled in three layers on the vibrating table, then opened the next day.', board: { hang: true },
     readout: f => f < 760 ? `Layer ${Math.min(3, 1 + Math.floor((f - 708) / 17))} of 3` : f < 780 ? 'Vibrating to compact' : 'Next day: moulds opened' },
-  { name: 'Cure', from: 852, hold: 864, alt: 'Cubes cure under water in the galvanised tank.', board: { at: [11.05, -1.05, 1.5, 1.12] },
+  { name: 'Cure', from: 852, hold: 864, alt: 'Cubes cure under water in the galvanised tank.', board: { at: [11.05, -1.05, 1.5, 1.04] },
     readout: () => 'Under water until test day' },
   { name: 'Crush', from: 900, hold: 960, alt: 'A cube between the platens; the dial climbs to the failure load and the cube cracks.', variant: true, board: {},
     readout: (f, m) => {
