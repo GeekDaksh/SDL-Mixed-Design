@@ -140,13 +140,19 @@ export class LabScene {
     const a = C[i], b = C[i + 1];
     this.camera.position.set(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k);
     this.q1.set(a[3], a[4], a[5], a[6]); this.q2.set(b[3], b[4], b[5], b[6]); this.camera.quaternion.slerpQuaternions(this.q1, this.q2, k);
-    const vfov = a[7] + (b[7] - a[7]) * k; this.fitFov(vfov);
+    const vfov = a[7] + (b[7] - a[7]) * k; this.fitFov(vfov); this.onCamera?.();
     this.pours?.update(f);
     this.onFrame?.(f);
   }
+  /** Called after the camera is placed for a frame (the phone boards use it). */
+  onCamera?: () => void;
   private baseFov = 40;
   fitFov(vfov: number) {
-    this.baseFov = vfov; const asp = this.camera.aspect;
+    this.baseFov = vfov; const asp = this.camera.aspect, W = this.canvas.clientWidth, H = this.canvas.clientHeight;
+    if (W && H >= W) {   // upright screens: the picture sits a little lower, under the hung board; at the tank it moves over to show every cube
+      const f = this.frame, tank = Math.max(0, Math.min(1, (f - 836) / 16, (892 - f) / 16)), e = tank * tank * (3 - 2 * tank);
+      this.camera.setViewOffset(W, H, 0.12 * W * e, -0.05 * H, W, H);
+    }
     // keep the horizontal view of a 16:9 frame on wide screens; on tall phones widen a little but crop the sides
     const h169 = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(vfov) / 2) * 16 / 9);
     const want = asp >= 16 / 9 ? h169 : h169 * Math.max(0.62, asp / (16 / 9) + 0.25);
@@ -156,7 +162,7 @@ export class LabScene {
     const w = this.canvas.clientWidth, h = this.canvas.clientHeight; if (!w || !h) return;
     this.renderer.setSize(w, h, false); this.camera.aspect = w / h;
     // desktop: frame the station right of centre (Blender shift_x -0.1); phones: centred
-    if (w > h) this.camera.setViewOffset(w, h, -0.1 * w, 0, w, h); else this.camera.clearViewOffset();
+    if (w > h) this.camera.setViewOffset(w, h, -0.1 * w, 0, w, h); 
     this.fitFov(this.baseFov); this.dirty = true; this.kick();
   }
   kick() { if (!this.raf) this.raf = requestAnimationFrame(this.tick); }

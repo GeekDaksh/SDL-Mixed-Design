@@ -37,6 +37,44 @@ export function drawBoard(b: BoardText, cv = document.createElement('canvas')) {
   return cv;
 }
 
+/** The same notes for an upright phone: a wide, short board with bigger writing, only as tall as the notes need. */
+export function drawPhoneBoard(b: BoardText, cv = document.createElement('canvas'), keep = false) {
+  const PW = 1100, x = 44, maxW = PW - 2 * x, body = '500 43px "Open Sans Variable", "Open Sans", sans-serif', small = '700 33px "Open Sans Variable", "Open Sans", sans-serif';
+  const c = cv.getContext('2d')!;
+  const run = (paint: boolean) => {
+    let y = 26; const say = (t: string, col: string, font: string, lh: number) => { c.font = font; c.fillStyle = col; for (const l of wrap(c, t, maxW)) { y += lh; if (paint) c.fillText(l, x, y); } };
+    if (b.kicker) { say(b.kicker, '#6b5a42', small, 34); y += 2; }
+    say(b.title, '#1F1B16', '800 86px "Big Shoulders Display", sans-serif', 82);
+    y += 20; if (paint) { c.fillStyle = '#F2C12E'; c.fillRect(x, y, 130, 10); } y += 14;
+    for (const l of b.lines) { say(l, '#2A241C', body, 54); y += 8; }
+    if (b.facts) {
+      y += 16; const cw = (maxW - (b.facts.length - 1) * 18) / b.facts.length;
+      if (paint) b.facts.forEach(([k, v], i) => { const fx = x + i * (cw + 18); c.fillStyle = '#F3E9D3'; c.fillRect(fx, y, cw, 118);
+        c.fillStyle = '#6b5a42'; c.font = small; c.fillText(k, fx + 18, y + 42); c.fillStyle = '#1F1B16'; c.font = '800 56px "Big Shoulders Display", sans-serif'; c.fillText(v, fx + 18, y + 98); });
+      y += 118;
+    }
+    if (b.verdict) { y += 4; say((b.verdict.good ? '✓ ' : '✕ ') + b.verdict.text, b.verdict.good ? '#1F7A3A' : '#B3261E', '800 66px "Big Shoulders Display", sans-serif', 68); }
+    return y + 34;
+  };
+  const h = run(false); if (!keep) { cv.width = PW; cv.height = Math.ceil(h); }
+  c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#FBF8F1'; c.fillRect(0, 0, cv.width, cv.height);
+  if (h > cv.height) c.scale(1, cv.height / h);
+  run(true); return cv;
+}
+
+/** A board hung from the ceiling on two rods, for upright phones. `rod` is how far up the rods go. */
+export function makeHungBoard(cv: HTMLCanvasElement, w: number) {
+  const g = new THREE.Group(), h = w * cv.height / cv.width, e = w * 0.012;
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  g.add(new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })));
+  const steel = new THREE.MeshStandardMaterial({ color: '#b9bcbf', roughness: 0.35, metalness: 0.9 });
+  for (const [bw, bh, x, y] of [[w + 2 * e, e, 0, h / 2 + e / 2], [w + 2 * e, e, 0, -h / 2 - e / 2], [e, h, -w / 2 - e / 2, 0], [e, h, w / 2 + e / 2, 0]] as const) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, e * 1.4), steel); m.position.set(x, y, 0); g.add(m);
+  }
+  for (const x of [-w * 0.36, w * 0.36]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(e * 0.4, e * 0.4, 4, 8), steel); r.name = 'rod'; r.position.set(x, h / 2 + 2, 0); g.add(r); }
+  return { group: g, texture: t, h };
+}
+
 export function makeBoard(cv: HTMLCanvasElement, wall = false, w = 1.26, faceY = 1.38) {
   const g = new THREE.Group(); const h = w * 0.714, Y = wall ? 0 : faceY;
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;

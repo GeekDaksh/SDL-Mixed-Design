@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { LabScene } from './LabScene';
-import { drawBoard, makeBoard } from './boards';
+import { drawBoard, drawPhoneBoard, makeBoard, makeHungBoard } from './boards';
 import { BOARDS, STATIONS } from './text';
 import { Loader } from '../site/Barrow';
 import { MIXES, type Mix } from '../content';
@@ -22,6 +22,8 @@ export default function Lab3D({ mix, setMix }: { mix: Mix; setMix: (m: Mix) => v
   const [list, setList] = useState(false);
   const mixRef = useRef(mix); mixRef.current = mix;
   const boardsRef = useRef<{ tex: THREE.CanvasTexture; cv: HTMLCanvasElement; i: number }[]>([]);
+
+  const hungRef = useRef<{ tex: THREE.CanvasTexture; cv: HTMLCanvasElement; g: THREE.Group; h: number }[]>([]);
 
   const station = (() => { let s = 0; STATIONS.forEach((st, i) => { if (frame >= st.from) s = i; }); return s; })();
 
@@ -90,10 +92,27 @@ export default function Lab3D({ mix, setMix }: { mix: Mix; setMix: (m: Mix) => v
           group.visible = i === 0;
           L.boards.add(group); boardsRef.current.push({ tex: texture, cv: bcv, i });
         });
-        L.resize(); onScroll(); setReady(true);
+        // upright phones: a floor board is cut off at the side, so each station's board hangs from the ceiling at the
+        // top of the view instead. It is let down as you arrive and drawn up as you leave.
+        const hung = new THREE.Group(); hung.name = 'hung'; L.scene.add(hung);
+        STATIONS.forEach((_, i) => { const bcv = drawPhoneBoard(BOARDS(mixRef.current)[i]); const { group, texture, h } = makeHungBoard(bcv, 1); hung.add(group); hungRef.current.push({ tex: texture, cv: bcv, g: group, h }); });
+        const v = new THREE.Vector3(), D = 0.7;   // metres in front of the camera
+        L.onCamera = () => {
+          const W = c.clientWidth, H = c.clientHeight, up = H >= W, f = L.frame, cam = L.camera; hung.visible = up; L.boards.visible = !up; if (!up) return;
+          let s = 0; STATIONS.forEach((st, i) => { if (Math.round(f) >= st.from) s = i; });
+          const at = (px: number, py: number) => { v.set(px / W * 2 - 1, 1 - py / H * 2, 0.5).applyMatrix4(cam.projectionMatrixInverse); return v.multiplyScalar(-D / v.z).clone(); };
+          const wpx = Math.min(W * 0.93, 560), scale = at(wpx, 0).x - at(0, 0).x;
+          const till = STATIONS[s + 1]?.from ?? 1e9, k = Math.min(s ? (f - STATIONS[s].from + 0.5) / 12 : 1, (till - f) / 10, 1), e = 1 - Math.pow(1 - Math.max(0, k), 3);
+          hungRef.current.forEach((b, i) => {
+            b.g.visible = i === s; if (i !== s) return;
+            const hpx = b.h * wpx, p = at(W / 2, 72 + hpx / 2 - (1 - e) * (hpx + 90));
+            b.g.position.copy(p.applyQuaternion(cam.quaternion).add(cam.position)); b.g.quaternion.copy(cam.quaternion); b.g.scale.setScalar(scale);
+          });
+        };
+        L.resize(); L.apply(L.frame); onScroll(); setReady(true);
       } catch (e) { setErr(String(e)); }
     })();
-    const onResize = () => L.resize();
+    const onResize = () => { L.resize(); if (L.ready) { L.apply(L.frame); L.dirty = true; L.kick(); } };
     addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onResize);
     return () => { alive = false; removeEventListener('scroll', onScroll); removeEventListener('resize', onResize); L.dispose(); };
   }, []);
@@ -102,6 +121,7 @@ export default function Lab3D({ mix, setMix }: { mix: Mix; setMix: (m: Mix) => v
   useEffect(() => {
     const L = lab.current; if (!L?.ready) return;
     for (const b of boardsRef.current) { drawBoard(BOARDS(mix)[b.i], b.cv); b.tex.needsUpdate = true; }
+    hungRef.current.forEach((b, i) => { drawPhoneBoard(BOARDS(mix)[i], b.cv, true); b.tex.needsUpdate = true; });
     L.variant = mix; L.apply(L.frame); L.dirty = true; L.kick();
   }, [mix]);
 
@@ -143,7 +163,6 @@ export default function Lab3D({ mix, setMix }: { mix: Mix; setMix: (m: Mix) => v
             <button className="btn solid" onClick={() => go(station + 1 >= STATIONS.length ? 0 : station + 1)}>{station + 1 >= STATIONS.length ? 'Back to start' : 'Next station →'}</button>
           </div>
         </div>
-        <div className="phone-note" aria-hidden="true"><b>{BOARDS(mix)[station].title}</b><span>{BOARDS(mix)[station].lines[0]}</span></div>
         <p className="render-note">Live 3D lab, built in Blender · {M.grade} shown</p>
       </div>
       {list && (

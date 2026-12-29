@@ -209,11 +209,7 @@ tr.used .bar { background: var(--ink); }
   .where { order: 1; } .acts { order: 2; } .mid { order: 0; width: 100%; }
   .where .sname { font-size: 17px; } .acts .btn { padding: 8px 14px; }
 }
-
-.phone-note { display: none; }
 @media (max-width: 700px) {
-  .phone-note { display: grid; gap: 3px; position: absolute; left: 10px; right: 10px; top: 64px; background: var(--paper); border-radius: 10px; padding: 10px 14px; box-shadow: 0 6px 20px rgba(50, 32, 8, .18); }
-  .phone-note b { font: 800 22px/1.05 var(--display); } .phone-note span { font-size: 13.5px; color: var(--ink2); line-height: 1.4; }
   .render-note { display: none; }
 }
 
@@ -251,3 +247,8 @@ tr.used .bar { background: var(--ink); }
 .foot { padding-top: 40px; }
 @media (max-width: 700px) { .foot { padding-top: 48px; } }
 .fmain { position: relative; z-index: 2; }
+@media (orientation: portrait) { .render-note { display: none; } }
+/* short upright phones (browser bars showing): drop the station counter so the switch sits below the test, not on it */
+@media (orientation: portrait) and (max-height: 760px) { .lab-ui .where { display: none; } .lab-ui { gap: 8px; } }
+.lab-ui .btn, .lab-ui .count { white-space: nowrap; }
+@media (min-width: 701px) and (max-width: 900px) { .lab-ui .sname { display: none; } .lab-ui .read { white-space: nowrap; } }
