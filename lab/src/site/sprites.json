@@ -1,0 +1,74 @@
+[
+ {
+  "src": "pile/cube.png",
+  "shape": "box",
+  "size": 0.62,
+  "many": 9,
+  "w": 289,
+  "h": 300
+ },
+ {
+  "src": "pile/bag.png",
+  "shape": "box",
+  "size": 0.78,
+  "many": 4,
+  "w": 300,
+  "h": 161
+ },
+ {
+  "src": "pile/pail.png",
+  "shape": "pail",
+  "size": 1.0,
+  "many": 4,
+  "w": 264,
+  "h": 300
+ },
+ {
+  "src": "pile/green.png",
+  "shape": "pail",
+  "size": 1.0,
+  "many": 3,
+  "w": 252,
+  "h": 300
+ },
+ {
+  "src": "pile/cone.png",
+  "shape": "cone",
+  "size": 1.35,
+  "many": 3,
+  "w": 175,
+  "h": 300
+ },
+ {
+  "src": "pile/can.png",
+  "shape": "box",
+  "size": 1.05,
+  "many": 3,
+  "w": 180,
+  "h": 300
+ },
+ {
+  "src": "pile/stone.png",
+  "shape": "round",
+  "size": 0.42,
+  "many": 9,
+  "w": 282,
+  "h": 269
+ },
+ {
+  "src": "pile/mould.png",
+  "shape": "box",
+  "size": 0.72,
+  "many": 4,
+  "w": 300,
+  "h": 241
+ },
+ {
+  "src": "pile/drum.png",
+  "shape": "box",
+  "size": 1.3,
+  "many": 1,
+  "w": 215,
+  "h": 300
+ }
+]

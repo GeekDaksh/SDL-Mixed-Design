@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" data-api="https://pramana-api-qjro.onrender.com">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Pramāṇa, a self-driving lab for M-Sand concrete: walk the lab from cement bag to crushed cube, then design a mix with the real pipeline." />
+    <meta name="theme-color" content="#FFF8EA" />
+    <link rel="icon" href="/favicon.png" />
+    <title>Pramāṇa · the concrete lab</title>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-bag" viewBox="0 0 120 150">
+      <path d="M14 22 Q60 8 106 22 L112 132 Q60 146 8 132 Z" fill="#CFC8B6" stroke="#1E2124" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M18 30 Q60 18 102 30" fill="none" stroke="#1E2124" stroke-width="3" stroke-dasharray="5 5"/>
+      <rect x="28" y="52" width="64" height="50" rx="4" fill="#F2C12E" stroke="#1E2124" stroke-width="3"/>
+      <text x="60" y="76" text-anchor="middle" font-family="Big Shoulders Display" font-weight="900" font-size="22" fill="#1E2124">PPC</text>
+      <text x="60" y="95" text-anchor="middle" font-family="Big Shoulders Display" font-weight="800" font-size="15" fill="#1E2124">50 KG</text>
+      <path d="M22 116 Q60 124 98 116" fill="none" stroke="#1E2124" stroke-width="2" opacity=".5"/>
+    </symbol>
+<symbol id="i-ash" viewBox="0 0 120 150">
+      <path d="M14 22 Q60 8 106 22 L112 132 Q60 146 8 132 Z" fill="#9A9C9A" stroke="#1E2124" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M18 30 Q60 18 102 30" fill="none" stroke="#1E2124" stroke-width="3" stroke-dasharray="5 5"/>
+      <rect x="24" y="56" width="72" height="42" rx="4" fill="#D6D2C8" stroke="#1E2124" stroke-width="3"/>
+      <text x="60" y="84" text-anchor="middle" font-family="Big Shoulders Display" font-weight="900" font-size="18" fill="#1E2124">FLY ASH</text>
+    </symbol>
+<symbol id="i-can" viewBox="0 0 120 150">
+      <path d="M22 34 H84 L100 50 V136 H22 Z" fill="#3E7CB1" stroke="#1E2124" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M36 34 V18 H64 V34" fill="none" stroke="#1E2124" stroke-width="7" stroke-linecap="round"/>
+      <rect x="80" y="20" width="16" height="16" rx="3" fill="#F2C12E" stroke="#1E2124" stroke-width="3"/>
+      <rect x="32" y="66" width="58" height="46" rx="3" fill="#D6D2C8" stroke="#1E2124" stroke-width="3"/>
+      <text x="61" y="87" text-anchor="middle" font-family="Big Shoulders Display" font-weight="900" font-size="17" fill="#1E2124">PCE</text>
+      <text x="61" y="104" text-anchor="middle" font-family="Instrument Sans" font-weight="600" font-size="9" fill="#1E2124">SUPERPLAST.</text>
+    </symbol>
+<symbol id="i-barrow" viewBox="0 0 200 130">
+      <path d="M28 46 H150 L128 88 H50 Z" fill="#C2452F" stroke="#1E2124" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M128 88 L184 52" stroke="#9A9D9B" stroke-width="6" stroke-linecap="round"/>
+      <path d="M58 88 L44 118 M120 88 L132 112" stroke="#9A9D9B" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="44" cy="112" r="15" fill="#3A3F44" stroke="#9A9D9B" stroke-width="4"/>
+      <circle cx="44" cy="112" r="5" fill="#8E918F"/>
+    </symbol>
+<symbol id="i-barrow-sand" viewBox="0 0 200 130">
+      <path d="M32 48 Q90 6 146 48 Z" fill="#B9A27A" stroke="#1E2124" stroke-width="3"/>
+      <g fill="#8C7550"><circle cx="70" cy="38" r="2.5"/><circle cx="92" cy="28" r="2.5"/><circle cx="110" cy="36" r="2.5"/><circle cx="84" cy="42" r="2"/><circle cx="124" cy="42" r="2"/></g>
+      <use href="#i-barrow"/>
+    </symbol>
+<symbol id="i-barrow-agg" viewBox="0 0 200 130">
+      <g stroke="#1E2124" stroke-width="2.5" stroke-linejoin="round">
+        <path d="M34 48 L46 30 L62 36 L60 48 Z" fill="#7C807F"/><path d="M58 48 L66 22 L86 18 L92 40 L84 48 Z" fill="#9A9D9B"/>
+        <path d="M86 48 L94 26 L116 22 L122 46 Z" fill="#6B6F6E"/><path d="M116 48 L124 30 L140 36 L146 48 Z" fill="#8E918F"/>
+        <path d="M70 30 L80 12 L98 16 L94 30 Z" fill="#A6A9A6"/>
+      </g>
+      <use href="#i-barrow"/>
+    </symbol>
+<symbol id="i-bucket" viewBox="0 0 120 150">
+      <path d="M24 46 Q60 6 96 46" fill="none" stroke="#1E2124" stroke-width="4"/>
+      <path d="M18 46 H102 L92 136 H28 Z" fill="#D6D2C8" stroke="#1E2124" stroke-width="4" stroke-linejoin="round"/>
+      <ellipse cx="60" cy="48" rx="40" ry="8" fill="#5FA8D3" stroke="#1E2124" stroke-width="3"/>
+      <path d="M30 80 H90" stroke="#1E2124" stroke-width="2" opacity=".35"/>
+      <text x="60" y="114" text-anchor="middle" font-family="Big Shoulders Display" font-weight="900" font-size="20" fill="#1E2124">20 L</text>
+    </symbol>
+<symbol id="i-cone-slump" viewBox="0 0 120 150">
+      <path d="M40 20 H80 L102 132 H18 Z" fill="#8E918F" stroke="#1E2124" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M26 92 H94" stroke="#1E2124" stroke-width="3"/>
+      <path d="M18 92 h-10 M102 92 h10" stroke="#1E2124" stroke-width="5" stroke-linecap="round"/>
+      <path d="M10 136 H110" stroke="#1E2124" stroke-width="5" stroke-linecap="round"/>
+    </symbol>
+<symbol id="i-cube" viewBox="0 0 120 120">
+      <path d="M20 44 L60 24 L100 44 L60 64 Z" fill="#B7B3A9" stroke="#1E2124" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M20 44 V92 L60 112 V64 Z" fill="#8E918F" stroke="#1E2124" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M100 44 V92 L60 112 V64 Z" fill="#6E716F" stroke="#1E2124" stroke-width="4" stroke-linejoin="round"/>
+    </symbol>
+<symbol id="i-tcone" viewBox="0 0 120 150">
+      <path d="M50 14 H70 L94 128 H26 Z" fill="#E2553F" stroke="#1E2124" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M42 56 H78 L82 76 H38 Z" fill="#F4F1E8"/><path d="M34 94 H86 L89 110 H31 Z" fill="#F4F1E8"/>
+      <rect x="12" y="126" width="96" height="12" rx="3" fill="#2A2E33" stroke="#1E2124" stroke-width="4"/>
+    </symbol>
+<symbol id="i-shovel" viewBox="0 0 60 160">
+      <rect x="26" y="8" width="8" height="96" rx="3" fill="#B98A55" stroke="#1E2124" stroke-width="3"/>
+      <path d="M18 8 H42" stroke="#1E2124" stroke-width="6" stroke-linecap="round"/>
+      <path d="M12 104 H48 L44 140 Q30 156 16 140 Z" fill="#8E918F" stroke="#1E2124" stroke-width="4" stroke-linejoin="round"/>
+    </symbol>
+<symbol id="i-sandheap" viewBox="0 0 240 110">
+      <path d="M6 104 Q120 -10 234 104 Z" fill="#B9A27A" stroke="#1E2124" stroke-width="4"/>
+      <g fill="#8C7550"><circle cx="80" cy="70" r="3"/><circle cx="118" cy="42" r="3"/><circle cx="150" cy="66" r="3"/><circle cx="100" cy="88" r="2.5"/><circle cx="176" cy="88" r="2.5"/><circle cx="60" cy="94" r="2.5"/></g>
+    </symbol>
+    </defs></svg>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
